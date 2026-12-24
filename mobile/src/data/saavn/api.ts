@@ -41,10 +41,42 @@ export type SaavnSong = SaavnSearchResult & {
   lyrics?: string;
 };
 
-export type SaavnPage<T> = {
-  results?: T[];
+export type SaavnSearchData = {
+  songs?: { results?: SaavnSearchResult[] } | SaavnSearchResult[];
+  albums?: { results?: SaavnSearchResult[] } | SaavnSearchResult[];
+  artists?: { results?: SaavnSearchResult[] } | SaavnSearchResult[];
+  playlists?: { results?: SaavnSearchResult[] } | SaavnSearchResult[];
+};
+
+export type SaavnAlbum = SaavnSearchResult & {
+  songs?: SaavnSong[];
+  songCount?: number | string;
+  year?: number | string;
+  subtitle?: string;
+};
+
+export type SaavnPlaylist = SaavnSearchResult & {
+  songs?: SaavnSong[];
+  description?: string;
+};
+
+export type SaavnArtistSongs = {
+  songs?: SaavnSong[];
   total?: number;
-  start?: number;
+  [key: string]: unknown;
+};
+
+export type SaavnArtistAlbums = {
+  albums?: SaavnSearchResult[];
+  total?: number;
+  [key: string]: unknown;
+};
+
+export type SaavnModules = {
+  trending?: { songs?: SaavnSearchResult[]; albums?: SaavnSearchResult[] };
+  charts?: SaavnSearchResult[];
+  albums?: SaavnSearchResult[];
+  playlists?: SaavnSearchResult[];
   [key: string]: unknown;
 };
 
@@ -105,14 +137,14 @@ async function request<T>(path: string, params?: Record<string, string | number 
 export const SaavnApi = {
   modules(language: string | string[]) {
     const normalized = Array.isArray(language) ? language.join(",") : language;
-    return request<unknown>("/api/modules", { language: normalized });
+    return request<SaavnModules>("/api/modules", { language: normalized });
   },
 
   search(query: string, signal?: AbortSignal) {
     const normalized = query.trim();
     if (!normalized) return Promise.resolve({ results: [] } as SaavnPage<SaavnSearchResult>);
     // Search requests use the same catalogue endpoint as the Hayasaka client.
-    return request<SaavnPage<SaavnSearchResult>>("/api/search", { query: normalized }, signal);
+    return request<SaavnSearchData>("/api/search", { query: normalized }, signal);
   },
 
   song(id: string) {
@@ -124,11 +156,11 @@ export const SaavnApi = {
   },
 
   album(id: string) {
-    return request<SaavnPage<SaavnSong> | SaavnSearchResult>("/api/albums", { id });
+    return request<SaavnAlbum>("/api/albums", { id });
   },
 
   playlist(id: string, limit = 50) {
-    return request<SaavnPage<SaavnSong> | SaavnSearchResult>("/api/playlists", {
+    return request<SaavnPlaylist>("/api/playlists", {
       id,
       limit: Math.max(1, Math.min(100, Math.floor(limit))),
     });
@@ -139,13 +171,13 @@ export const SaavnApi = {
   },
 
   artistSongs(id: string, page = 0) {
-    return request<SaavnPage<SaavnSong>>(`/api/artists/${encodeURIComponent(id)}/songs`, {
+    return request<SaavnArtistSongs>(`/api/artists/${encodeURIComponent(id)}/songs`, {
       page: Math.max(0, Math.floor(page)),
     });
   },
 
   artistAlbums(id: string, page = 0) {
-    return request<SaavnPage<SaavnSearchResult>>(`/api/artists/${encodeURIComponent(id)}/albums`, {
+    return request<SaavnArtistAlbums>(`/api/artists/${encodeURIComponent(id)}/albums`, {
       page: Math.max(0, Math.floor(page)),
     });
   },
