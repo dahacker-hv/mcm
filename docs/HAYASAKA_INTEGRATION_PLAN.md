@@ -76,7 +76,7 @@ All network calls need timeouts, cancellation, bounded retries, response validat
 - Do not replace MCM's player, local scanner, database identity, navigation shell, theme system, or native playback service.
 - Do not embed the Hayasaka website in a WebView as a substitute for integration.
 - Do not copy Hayasaka's visual design; use MCM UI only.
-- Do not change application identity to impersonate another organization. The current fork's Gradle applicationId is `com.cisco.wx2.android`; this is not a suitable identity for an unrelated music app and must be resolved to an identifier the app owner controls before distributing builds.
+- Do not change application identity to impersonate another organization. The release applicationId is set to the owner-selected `com.harryputtr.hayasakaxmcm`; the internal Android namespace remains MCM's existing `com.cyanchill.missingcore.music`.
 - Keep all work on this feature branch until builds and regression tests pass. Do not merge to `dev` automatically.
 
 ## Status
@@ -95,10 +95,12 @@ All network calls need timeouts, cancellation, bounded retries, response validat
 
 - [x] Created isolated branch `integration/hayasaka-saavn-catalog`; `dev` remains unchanged.
 - [x] Set the Android release application ID and app URI scheme to `com.harryputtr.hayasakaxmcm` in Gradle, Expo config, and the Android manifest.
-- [x] Added a typed Saavn catalogue API client at `mobile/src/data/saavn/api.ts` for search, song, album, playlist, and artist metadata endpoints, with HTTPS enforcement and request timeouts.
+- [x] Added a typed Saavn catalogue API client at `mobile/src/data/saavn/api.ts` for modules, search, song, suggestions, album, playlist, and artist metadata endpoints, with HTTPS enforcement, request timeouts, caller cancellation, and response-envelope unwrapping.
+- [x] Matched the initial DTO shapes to the response structures consumed by Hayasaka's current search, album, playlist, artist, and home screens.
+- [x] Configured a universal release APK output so the workflow can publish one directly installable APK rather than only ABI-split APKs.
 - [ ] Add the catalogue screens using existing MCM components.
 - [ ] Adapt online tracks to MCM's playback engine without inserting remote URLs into the local-file scanner database.
 - [ ] Implement persistent downloads only through an authorized offline-download source; a public stream URL alone is not download permission.
 - [ ] Add tests, run typecheck/lint, and build a release APK.
 
-The current implementation is a foundation, not a completed app integration or APK. The existing MCM visual design and local playback/database code have not been replaced.
+A source audit caught and corrected an API-envelope issue: Hayasaka reads the payload's `data` field, while the first native client version returned the outer envelope. The current client unwraps that field. The current implementation remains a foundation, not a completed app integration or APK. No catalogue UI, remote playback adapter, lyric integration, persistent download manager, or online-playlist/favorites support has been implemented yet. The existing MCM visual design and local playback/database code have not been replaced.
