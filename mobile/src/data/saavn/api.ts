@@ -95,7 +95,7 @@ async function request<T>(path: string, params?: Record<string, string | number 
 }
 
 export const SaavnApi = {
-  search(query: string, signal?: AbortSignal) {
+  search(query: string) {
     const normalized = query.trim();
     if (!normalized) return Promise.resolve({ results: [] } as SaavnPage<SaavnSearchResult>);
     // Search requests use the same catalogue endpoint as the Hayasaka client.
