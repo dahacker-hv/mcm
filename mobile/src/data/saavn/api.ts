@@ -14,6 +14,7 @@ const REQUEST_TIMEOUT_MS = 12_000;
 
 export type SaavnEnvelope<T> = {
   success?: boolean;
+  status?: string;
   data?: T;
   message?: string;
   error?: string;
@@ -56,7 +57,7 @@ function getApiBase() {
   return base;
 }
 
-async function request<T>(path: string, params?: Record<string, string | number | undefined>) {
+async function request<T>(path: string, params?: Record<string, string | number | undefined>, signal?: AbortSignal) {
   const url = new URL(`${getApiBase()}${path.startsWith("/") ? path : `/${path}`}`);
   for (const [key, value] of Object.entries(params ?? {})) {
     if (value !== undefined && String(value).length > 0) {
@@ -65,6 +66,9 @@ async function request<T>(path: string, params?: Record<string, string | number 
   }
 
   const controller = new AbortController();
+  const abortFromCaller = () => controller.abort();
+  signal?.addEventListener("abort", abortFromCaller, { once: true });
+  if (signal?.aborted) controller.abort();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
     const response = await fetch(url.toString(), {
@@ -76,12 +80,15 @@ async function request<T>(path: string, params?: Record<string, string | number 
       throw new Error(`Saavn request failed (${response.status}).`);
     }
     const payload = (await response.json()) as SaavnEnvelope<T> | T;
-    if (payload && typeof payload === "object" && "success" in payload) {
+    if (payload && typeof payload === "object") {
       const envelope = payload as SaavnEnvelope<T>;
-      if (envelope.success === false) {
+      if (envelope.success === false || envelope.status === "FAILED") {
         throw new Error(envelope.message || envelope.error || "Saavn request failed.");
       }
-      return (envelope.data ?? payload) as T;
+      // Hayasaka reads response.data from these catalogue endpoints.
+      if (Object.prototype.hasOwnProperty.call(payload, "data")) {
+        return (envelope.data ?? null) as T;
+      }
     }
     return payload as T;
   } catch (error) {
@@ -91,19 +98,29 @@ async function request<T>(path: string, params?: Record<string, string | number 
     throw error;
   } finally {
     clearTimeout(timeout);
+    signal?.removeEventListener("abort", abortFromCaller);
   }
 }
 
 export const SaavnApi = {
-  search(query: string) {
+  modules(language: string | string[]) {
+    const normalized = Array.isArray(language) ? language.join(",") : language;
+    return request<unknown>("/api/modules", { language: normalized });
+  },
+
+  search(query: string, signal?: AbortSignal) {
     const normalized = query.trim();
     if (!normalized) return Promise.resolve({ results: [] } as SaavnPage<SaavnSearchResult>);
     // Search requests use the same catalogue endpoint as the Hayasaka client.
-    return request<SaavnPage<SaavnSearchResult>>("/api/search", { query: normalized });
+    return request<SaavnPage<SaavnSearchResult>>("/api/search", { query: normalized }, signal);
   },
 
   song(id: string) {
     return request<SaavnSong | SaavnSong[]>(`/api/songs/${encodeURIComponent(id)}`);
+  },
+
+  suggestions(id: string) {
+    return request<SaavnSong[]>(`/api/songs/${encodeURIComponent(id)}/suggestions`);
   },
 
   album(id: string) {
