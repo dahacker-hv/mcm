@@ -1,0 +1,39 @@
+name: Hayasaka x MCM Integration Build
+
+on:
+  push:
+    branches:
+      - integration/hayasaka-saavn-catalog
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Environment
+        uses: ./.github/actions/setup
+
+      - name: TypeScript check
+        run: pnpm typecheck
+
+      - name: Build installable APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v6
+        with:
+          name: hayasaka-x-mcm-apk
+          path: mobile/android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 14
