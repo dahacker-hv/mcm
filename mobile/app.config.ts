@@ -32,12 +32,12 @@ export default (): ExpoConfig => {
     orientation: "portrait",
     primaryColor: "#C8102E",
     icon: `./assets/${BUILD_THEME}/icon.png`,
-    scheme: ["com.cisco.wx2.android"],
+    scheme: ["com.harryputtr.hayasakaxmcm"],
     backgroundColor: BACKGROUND_COLOR,
     userInterfaceStyle: "automatic",
     assetBundlePatterns: ["**/*"],
     android: {
-      package: "com.cisco.wx2.android",
+      package: "com.harryputtr.hayasakaxmcm",
       versionCode: 2330,
       allowBackup: false,
       adaptiveIcon: {
