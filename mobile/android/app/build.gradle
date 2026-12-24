@@ -121,7 +121,7 @@ android {
 
             reset()
             include (*reactNativeArchitectures())
-            universalApk false  // If true, also generate a universal APK
+            universalApk true  // Also generate one installable APK for devices of any supported ABI
         }
     }
     signingConfigs {
