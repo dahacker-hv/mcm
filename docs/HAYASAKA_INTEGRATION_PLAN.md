@@ -89,3 +89,16 @@ All network calls need timeouts, cancellation, bounded retries, response validat
 - [ ] Implement online playback adapter.
 - [ ] Implement authorized offline download flow.
 - [ ] Tests, lint, typecheck, Android build, and device verification.
+
+
+## Implementation progress (2026-12-24)
+
+- [x] Created isolated branch `integration/hayasaka-saavn-catalog`; `dev` remains unchanged.
+- [x] Set the Android release application ID and app URI scheme to `com.harryputtr.hayasakaxmcm` in Gradle, Expo config, and the Android manifest.
+- [x] Added a typed Saavn catalogue API client at `mobile/src/data/saavn/api.ts` for search, song, album, playlist, and artist metadata endpoints, with HTTPS enforcement and request timeouts.
+- [ ] Add the catalogue screens using existing MCM components.
+- [ ] Adapt online tracks to MCM's playback engine without inserting remote URLs into the local-file scanner database.
+- [ ] Implement persistent downloads only through an authorized offline-download source; a public stream URL alone is not download permission.
+- [ ] Add tests, run typecheck/lint, and build a release APK.
+
+The current implementation is a foundation, not a completed app integration or APK. The existing MCM visual design and local playback/database code have not been replaced.
