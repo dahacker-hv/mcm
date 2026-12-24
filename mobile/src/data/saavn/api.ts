@@ -142,7 +142,7 @@ export const SaavnApi = {
 
   search(query: string, signal?: AbortSignal) {
     const normalized = query.trim();
-    if (!normalized) return Promise.resolve({ results: [] } as SaavnPage<SaavnSearchResult>);
+    if (!normalized) return Promise.resolve({ songs: [], albums: [], artists: [], playlists: [] } as SaavnSearchData);
     // Search requests use the same catalogue endpoint as the Hayasaka client.
     return request<SaavnSearchData>("/api/search", { query: normalized }, signal);
   },
